@@ -866,7 +866,8 @@
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
-    const weeklyDataRef = ref(db, "weeklyBalanceV3");
+    // Використовуємо вже дозволену правилами Firebase гілку entries
+    const weeklyDataRef = ref(db, "entries/weeklyBalanceV3");
 
     let currentUser = null;
     let dbSubscribed = false;
@@ -939,7 +940,10 @@
           stopSync();
           setAccessGranted(false);
           const hintEl = document.getElementById('gate-denied-hint');
-          if (hintEl) hintEl.classList.remove('hidden');
+          if (hintEl) {
+            hintEl.textContent = `Доступ заборонено (${err.code || 'PERMISSION_DENIED'}): перевір акаунт або правила Firebase.`;
+            hintEl.classList.remove('hidden');
+          }
           if (typeof showToast === 'function') showToast('Цей Google-акаунт не має прав доступу');
         }
       );

@@ -3,380 +3,853 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Трекер успішності</title>
+  <title>План на тиждень — Трекер балансу</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #0d1117; --surface: #161b22; --soft: #1f2630; --border: #30363d;
-      --text: #e6edf3; --muted: #8b949e; --green: #2ea043; --blue: #388bfd; --red: #f85149; --gold: #f0883e;
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px 16px 56px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 16px; }
-
-    /* Top App Bar */
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 4px; }
-    .brand h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
-    .sub { font-size: 0.84rem; color: var(--muted); }
-    .h-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #d29922; }
-    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.error { background: var(--red); }
-    .pill-btn { background: var(--soft); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: border-color .15s; }
-    .pill-btn:hover { border-color: #586069; }
-    .auth-pill-group { display: inline-flex; align-items: center; gap: 4px; }
-
-    /* Lock screen */
-    .lock-screen { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 12px; }
-    .lock-icon { font-size: 2.2rem; }
-    .lock-title { font-size: 1.15rem; font-weight: 700; }
-    .lock-desc { font-size: 0.9rem; color: var(--muted); max-width: 420px; line-height: 1.5; }
-
-    /* Manifesto drawer */
-    .manifesto-card { background: linear-gradient(180deg, #1b222c 0%, #161b22 100%); border: 1px solid #3d4754; border-radius: 14px; padding: 16px 18px; }
-    .manifesto-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .manifesto-body { font-size: 1.02rem; font-weight: 600; line-height: 1.55; color: #e6edf3; white-space: pre-line; }
-
-    /* Hero Date Bar */
-    .hero-date-card {
-      background: linear-gradient(135deg, #18202c 0%, #161b22 100%);
-      border: 1px solid #38414e;
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-    .date-control-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .nav-arrows { display: inline-flex; align-items: center; gap: 6px; }
-    .nav-btn {
-      background: var(--soft); border: 1px solid var(--border); color: var(--text);
-      height: 38px; min-width: 38px; padding: 0 11px; border-radius: 10px;
-      font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s;
-    }
-    .nav-btn:hover { border-color: #586069; background: #262f3b; }
-    .date-big-wrap { display: flex; flex-direction: column; gap: 2px; }
-    .date-big-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .hero-date-text { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; }
-    .hero-weekday { font-size: 1rem; font-weight: 600; color: var(--blue); }
-    .hero-weekday.sat { color: var(--gold); }
-    .date-picker-mini {
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
-      padding: 4px 8px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; outline: none;
-    }
-    .date-picker-mini:hover { border-color: #586069; color: var(--text); }
-
-    .score-pill { font-weight: 700; font-size: 1rem; padding: 9px 16px; border-radius: 12px; background: var(--soft); border: 1px solid var(--border); }
-    .score-pill.p1 { color: #56d364; border-color: var(--green); background: rgba(46,160,67,.16); }
-    .score-pill.inara { color: #ffa657; border-color: var(--gold); background: rgba(240,136,62,.18); }
-    .score-pill.p0 { color: #79c0ff; border-color: var(--blue); background: rgba(56,139,253,.16); }
-    .score-pill.m1 { color: #ffa198; border-color: var(--red); background: rgba(248,81,73,.16); }
-
-    /* Cards & Layout */
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 760px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .hero-date-text { font-size: 1.35rem; }
-    }
-
-    .sec-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
-    .chk-list { display: flex; flex-direction: column; gap: 8px; }
-    .chk-item { display: flex; align-items: center; gap: 10px; background: var(--soft); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.92rem; transition: border-color .15s; }
-    .chk-item:hover { border-color: #484f58; }
-    .chk-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
-    .chk-item.auto-ok { border-color: rgba(46,160,67,.5); }
-    .chk-item.auto-fail { border-color: rgba(248,81,73,.75); background: rgba(248,81,73,.08); }
-    .chk-item.unlocked { border-color: rgba(56,139,253,.5); color: #79c0ff; }
-
-    /* Calories & Presets */
-    .kcal-box { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
-    .kcal-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; margin-bottom: 8px; }
-    .bar-bg { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--green); transition: width .2s, background .2s; }
-    .bar-fill.over { background: var(--red); }
-
-    .presets-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-    .preset-chip { background: var(--bg); border: 1px solid var(--border); color: #c9d1d9; padding: 5px 9px; border-radius: 7px; font-size: 0.76rem; cursor: pointer; transition: border-color .15s; }
-    .preset-chip:hover { border-color: var(--blue); color: var(--text); }
-
-    .meal-form { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-    input[type="text"], input[type="number"], input[type="date"] { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.88rem; outline: none; }
-    input[type="text"] { flex: 1; min-width: 120px; }
-    input[type="number"] { width: 88px; }
-    .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.84rem; cursor: pointer; }
-    .btn:hover { border-color: #586069; }
-    .btn-primary { background: var(--text); color: var(--bg); border: none; padding: 10px 18px; font-size: 0.9rem; }
-    .btn-del { color: var(--red); background: transparent; border: 1px solid var(--border); }
-
-    .meal-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 175px; overflow-y: auto; }
-    .meal-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; padding: 6px 10px; background: var(--bg); border-radius: 7px; border: 1px solid var(--border); }
-    .meal-rm { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 4px; }
-    .meal-rm:hover { color: var(--red); }
-
-    .lesson-row { margin-top: 14px; display: flex; gap: 8px; align-items: center; }
-    .bottom-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-
-    /* Global Stats & Chart */
-    .stats { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; font-size: 0.9rem; }
-    .stats b { font-size: 1.05rem; margin-left: 4px; }
-    .inara-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(240, 136, 62, 0.12); border: 1px solid rgba(240, 136, 62, 0.45); color: #ffa657; padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; }
-    .inara-pill b { font-size: 0.98rem; margin-left: 2px; }
-    .inara-rec { color: var(--muted); font-size: 0.8rem; margin-left: 4px; }
-
-    .chart-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    svg { width: 100%; min-width: 1150px; display: block; user-select: none; }
-    .date-lbl { fill: var(--muted); font-size: 10px; cursor: pointer; }
-    .date-lbl.sat { fill: #586069; }
-    .date-lbl.active, .date-lbl:hover { fill: var(--text); font-weight: 700; }
-    .pt { cursor: pointer; }
-    .info { margin-top: 10px; font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
-    .info strong { color: var(--text); font-weight: 600; }
-
-    /* 6 Books Pact Card */
-    .pact-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .pact-status { font-size: 0.82rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
-    .pact-status.locked { background: rgba(248, 81, 73, 0.14); color: #ffa198; border: 1px solid rgba(248, 81, 73, 0.45); }
-    .pact-status.unlocked { background: rgba(46, 160, 67, 0.16); color: #56d364; border: 1px solid rgba(46, 160, 67, 0.5); }
-    .books-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
-    @media (max-width: 720px) { .books-grid { grid-template-columns: 1fr; } }
-    .book-item { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .book-item.done { border-color: rgba(46, 160, 67, 0.55); background: rgba(46, 160, 67, 0.06); }
-    .book-top { display: flex; align-items: center; gap: 8px; }
-    .book-num { font-size: 0.8rem; font-weight: 700; color: var(--muted); min-width: 22px; }
-    .book-title-in { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; border-radius: 7px; font-size: 0.86rem; }
-    .book-dates { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; color: var(--muted); }
-    .book-date-grp { display: flex; align-items: center; gap: 5px; }
-    .book-date-in { padding: 4px 6px !important; font-size: 0.78rem !important; }
-    .mini-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 3px 7px; border-radius: 6px; font-size: 0.74rem; cursor: pointer; }
-    .mini-btn:hover { border-color: var(--blue); }
-
-    /* Analytics & Weekly cards */
-    .card-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .week-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    @media (max-width: 640px) { .week-metrics { grid-template-columns: repeat(2, 1fr); } }
-    .w-box { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .w-box .lbl { font-size: 0.78rem; color: var(--muted); }
-    .w-box .val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
-
-    .habit-bars { display: flex; flex-direction: column; gap: 9px; }
-    .hb-row { display: flex; flex-direction: column; gap: 4px; }
-    .hb-top { display: flex; justify-content: space-between; font-size: 0.84rem; }
-    .hb-track { width: 100%; height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; }
-    .hb-fill { height: 100%; border-radius: 999px; transition: width .25s; }
-
-    .footer-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
-    .hidden { display: none !important; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>Трекер успішності</h1>
-        <div class="sub">Цикл: 21 листопада 2026 — 21 лютого 2027 · Субота — вихідний</div>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ЕКРАН БЛОКУВАННЯ ДОСТУПУ ДО АВТОРИЗАЦІЇ -->
+  <div id="auth-gate" class="min-h-screen flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-8 text-center">
+      <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl">
+        🔐
       </div>
-      <div class="h-right">
-        <button type="button" class="pill-btn hidden" id="manifestoToggle">📜 Маніфест</button>
-        <div class="badge"><span class="dot" id="dot"></span><span id="st">Очікування входу</span></div>
-        <div class="auth-pill-group hidden" id="authGroup">
-          <button type="button" class="pill-btn" id="toggleEmailBtn" title="Показати або приховати пошту" style="padding:6px 9px;">👁️</button>
-          <button type="button" class="pill-btn" id="logoutBtn">Вийти</button>
-        </div>
-      </div>
-    </header>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Приватний доступ</h1>
+      <p class="mt-2.5 text-sm text-slate-500 leading-relaxed">
+        Усі дані плану на тиждень, контакти та нотатки книг захищені. Увійди через дозволений акаунт Google, щоб відкрити застосунок.
+      </p>
 
-    <!-- Private Lock Screen -->
-    <div class="lock-screen" id="lockCard">
-      <div class="lock-icon">🔒</div>
-      <div class="lock-title">Приватний простір</div>
-      <div class="lock-desc">Доступ до графіка, щоденних показників, аналітики звичок та раціону закрито. Увійдіть у свій акаунт Google, щоб продовжити.</div>
-      <button type="button" class="btn btn-primary" id="loginBtn">Увійти через Google</button>
-      <div class="sub hidden" id="authErrorMsg" style="color:var(--red); margin-top:4px;"></div>
-    </div>
+      <button
+        type="button"
+        onclick="window.signInWithGoogle()"
+        class="mt-6 w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm transition shadow-sm cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.1 7.4 24 12 24z"/>
+        </svg>
+        <span>Увійти через Google</span>
+      </button>
 
-    <!-- Protected App Workspace -->
-    <div id="appWorkspace" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
-      <!-- Manifesto card -->
-      <div class="manifesto-card" id="manifestoCard">
-        <div class="manifesto-title">
-          <span>📜 Мій Маніфест (21.11.2026 — 21.02.2027)</span>
-          <button type="button" class="pill-btn" id="manifestoClose" style="padding:2px 9px; font-size:0.75rem;">Згорнути</button>
-        </div>
-        <div class="manifesto-body" id="manifestoText">Це найважливіше серед усіх завдань. (памʼятаю це)</div>
-      </div>
-
-      <!-- 1. Prominent Top Date Hero Bar -->
-      <div class="hero-date-card">
-        <div class="date-control-group">
-          <div class="nav-arrows">
-            <button type="button" class="nav-btn" id="prevDayBtn" title="Попередній день">‹</button>
-            <button type="button" class="nav-btn" id="todayBtn" style="font-size:0.8rem;">Сьогодні</button>
-            <button type="button" class="nav-btn" id="nextDayBtn" title="Наступний день">›</button>
-          </div>
-          <div class="date-big-wrap">
-            <div class="date-big-row">
-              <span class="hero-date-text" id="heroDateTitle">21 листопада 2026</span>
-              <span class="hero-weekday" id="dayName">Субота</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; margin-top:3px;">
-              <span class="sub" style="font-size:0.78rem;">Календар:</span>
-              <input type="date" class="date-picker-mini" id="dIn" min="2026-11-21" max="2027-02-21" />
-            </div>
-          </div>
-        </div>
-        <div class="score-pill" id="liveScore">Вихідний</div>
-      </div>
-
-      <!-- 2. Daily Action Card (Nutrition + Habits) -->
-      <div class="card" id="editCard">
-        <div id="restMsg" class="sub hidden" style="padding: 12px 4px; font-size:0.95rem;">
-          🌿 Субота — день повного відпочинку. Калорії та звички не фіксуються (Inara Streak не згорає).
-        </div>
-
-        <div id="activeControls">
-          <div class="grid-2">
-            <!-- Left: Nutrition -->
-            <div>
-              <div class="sec-title">1. Харчування (до 2400 ккал)</div>
-              <div class="kcal-box">
-                <div class="kcal-head">
-                  <span>Всього: <b id="kcalTotal">0</b> / 2400 ккал</span>
-                  <span id="kcalLeft" style="color:var(--green); font-weight:600;">залишилось 2400</span>
-                </div>
-                <div class="bar-bg"><div class="bar-fill" id="kcalBar" style="width:0%"></div></div>
-
-                <div class="presets-wrap" id="presetsWrap">
-                  <button type="button" class="preset-chip" data-name="Вівсянка на молоці" data-kcal="450">+ Вівсянка 450</button>
-                  <button type="button" class="preset-chip" data-name="Варені яйця (2 шт)" data-kcal="150">+ 2 яйця 150</button>
-                  <button type="button" class="preset-chip" data-name="Протеїн на молоці" data-kcal="250">+ Протеїн 250</button>
-                  <button type="button" class="preset-chip" data-name="Куряча грудка + гречка" data-kcal="520">+ Курка+гречка 520</button>
-                  <button type="button" class="preset-chip" data-name="Банан" data-kcal="100">+ Банан 100</button>
-                  <button type="button" class="preset-chip" data-name="Суп" data-kcal="300">+ Суп 300</button>
-                </div>
-
-                <div class="meal-form">
-                  <input type="text" id="mealName" placeholder="Інша страва..." maxlength="60" />
-                  <input type="number" id="mealKcal" placeholder="ккал" min="0" max="5000" />
-                  <button type="button" class="btn btn-primary" style="padding:8px 12px; font-size:0.84rem;" id="addMealBtn">+ Додати</button>
-                </div>
-                <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
-                  <button type="button" class="btn" id="fastDayBtn" style="font-size:0.78rem; padding:5px 9px;">💧 День на воді (піст)</button>
-                  <span class="sub" id="foodStatusText" style="font-size:0.78rem;">Умову виконано ✓</span>
-                </div>
-                <ul class="meal-list" id="mealList"></ul>
-              </div>
-            </div>
-
-            <!-- Right: Habits -->
-            <div>
-              <div class="sec-title">2. Базовий рівень (потрібно все)</div>
-              <div class="chk-list" style="margin-bottom:14px;">
-                <div class="chk-item auto-ok" id="foodAutoBox" style="cursor:default;">
-                  <input type="checkbox" id="chkFood" checked disabled />
-                  <span>Харчування до 2400 ккал/день</span>
-                </div>
-                <label class="chk-item" id="fastfoodBox"><input type="checkbox" id="chkNoFastfood" checked /><span id="fastfoodLabel">Без фастфуду (угода: 0/6 книг)</span></label>
-                <label class="chk-item"><input type="checkbox" id="chkSober" /><span>Повна тверезість</span></label>
-                <label class="chk-item"><input type="checkbox" id="chkMove" /><span>Руханка / йога 30 хв</span></label>
-                <label class="chk-item"><input type="checkbox" id="chkSleep" /><span>Сон 7–8 годин</span></label>
-              </div>
-
-              <div class="sec-title">3. Бонус на +1 (усі 3 = 🔥 Inara Streak)</div>
-              <div class="chk-list">
-                <label class="chk-item"><input type="checkbox" id="chkRead" /><span>Читання від 30 сторінок</span></label>
-                <label class="chk-item"><input type="checkbox" id="chkWorkout" /><span>Силове або бігове тренування ≥ 30 хв</span></label>
-                <label class="chk-item"><input type="checkbox" id="chkDuo" /><span>10+ уроків у Duolingo</span></label>
-              </div>
-            </div>
-          </div>
-
-          <div class="lesson-row">
-            <input type="text" id="lessonInput" placeholder="Урок дня або причина збою (1 речення, необов'язково)..." maxlength="140" />
-          </div>
-
-          <div class="bottom-actions">
-            <span class="sub">Зміни зберігаються автоматично.</span>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn btn-del hidden" id="delBtn">Скинути день</button>
-              <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:0.84rem;" id="saveBtn">Зберегти день</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Progress Overview & Chart -->
-      <div class="card">
-        <div class="stats">
-          <div><span class="sub">Баланс:</span><b id="sBal">0</b></div>
-          <div><span class="sub">Днів:</span><b id="sDays">0 / 79</b></div>
-          <div><span class="sub">+1:</span><b style="color:var(--green)" id="sP">0</b></div>
-          <div><span class="sub">0:</span><b style="color:var(--blue)" id="sZ">0</b></div>
-          <div><span class="sub">-1:</span><b style="color:var(--red)" id="sM">0</b></div>
-          <div class="inara-pill" title="Серія днів на абсолютний максимум (База + усі 3 бонусні пункти)">
-            🔥 Inara Streak: <b id="sInaraCur">0</b>
-            <span class="inara-rec">(рекорд: <span id="sInaraMax">0</span>)</span>
-          </div>
-        </div>
-        <div class="chart-wrap"><svg id="chart" viewBox="0 0 1300 250"></svg></div>
-        <div class="info" id="info">Натисніть на дату на графіку, щоб переглянути запис.</div>
-      </div>
-
-      <!-- 4. 6 Books vs Fastfood Pact -->
-      <div class="card">
-        <div class="pact-header">
-          <div>
-            <div class="sec-title" style="margin-bottom:2px;">Додаткова угода: 6 книжок → Дозвіл на фастфуд</div>
-            <div class="sub">Поки не завершено 6 книжок, замовлення фастфуду автоматично ставить -1 за день.</div>
-          </div>
-          <div class="pact-status locked" id="pactBadge">🔒 Прочитано: 0 / 6</div>
-        </div>
-        <div class="bar-bg"><div class="bar-fill" id="booksBar" style="width:0%; background:var(--gold);"></div></div>
-        <div class="books-grid" id="booksGrid"></div>
-      </div>
-
-      <!-- 5. Weekly Scorecard & Weak Link Analytics -->
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header-row">
-            <div>
-              <div class="sec-title" style="margin-bottom:2px;">Підсумок тижня (Нд — Пт)</div>
-              <div class="sub" id="weekRangeLabel">—</div>
-            </div>
-            <button type="button" class="btn" id="copyWeekBtn" style="font-size:0.78rem; padding:5px 10px;">📋 Копіювати звіт</button>
-          </div>
-          <div class="week-metrics">
-            <div class="w-box"><div class="lbl">Виконання</div><div class="val" id="wPct">0%</div></div>
-            <div class="w-box"><div class="lbl">База (0 / +1)</div><div class="val" id="wBaseCount">0 / 6</div></div>
-            <div class="w-box"><div class="lbl">Inara Max</div><div class="val" style="color:var(--gold)" id="wMaxCount">0</div></div>
-            <div class="w-box"><div class="lbl">Серед. ккал</div><div class="val" id="wAvgKcal">0</div></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header-row">
-            <div>
-              <div class="sec-title" style="margin-bottom:2px;">Аналітика звичок (Слабка ланка)</div>
-              <div class="sub" id="analyticsSub">На основі заповнених днів</div>
-            </div>
-          </div>
-          <div class="habit-bars" id="habitBars"></div>
-        </div>
-      </div>
-
-      <div class="footer-bar">
-        <span class="sub">Хмарна синхронізація активна · Приватний доступ</span>
-        <button type="button" class="btn" id="exportJsonBtn" style="font-size:0.78rem; padding:5px 10px;">⬇ Завантажити бекап (.json)</button>
+      <div id="gate-denied-hint" class="hidden mt-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-left text-xs text-rose-700 leading-relaxed">
+        Доступ заборонено: цей Google-акаунт не має прав доступу до бази даних або вхід було скасовано.
       </div>
     </div>
   </div>
 
+  <!-- ОСНОВНИЙ ЗАСТОСУНОК (ВІДКРИВАЄТЬСЯ ПІСЛЯ АВТОРИЗАЦІЇ) -->
+  <div id="protected-app" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+
+    <!-- Верхня панель профілю та статусу -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200/80 px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-base">
+          🧭
+        </div>
+        <div>
+          <div id="auth-user-name" class="text-sm font-semibold text-slate-900">Акаунт Google</div>
+          <div id="auth-sync-status" class="text-xs text-slate-500 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span>Підключено до Firebase</span>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        onclick="window.signOutGoogle()"
+        class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
+      >
+        Вийти
+      </button>
+    </header>
+
+    <!-- Банер-нагадування про спринт -->
+    <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl px-4 py-3.5 flex items-start sm:items-center gap-3">
+      <span class="text-lg leading-none mt-0.5 sm:mt-0">🗓️</span>
+      <div class="text-xs sm:text-sm text-amber-950">
+        <span class="font-bold">Старт спринту: з вівторка (01.12) по пʼятницю (04.12).</span>
+        <span class="text-amber-800 block sm:inline sm:ml-1">Фокус на 4 ключових опорах щодня без перевантаження.</span>
+      </div>
+    </div>
+
+    <!-- Навігація вкладками -->
+    <nav class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1.5 rounded-2xl">
+      <button
+        type="button"
+        id="tab-btn-plan"
+        onclick="switchTab('plan')"
+        class="py-2.5 px-4 rounded-xl text-sm font-semibold transition bg-white text-slate-900 shadow-sm cursor-pointer"
+      >
+        План на тиждень
+      </button>
+      <button
+        type="button"
+        id="tab-btn-books"
+        onclick="switchTab('books')"
+        class="py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>Книжки</span>
+        <span id="books-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-slate-300/70 text-slate-700 font-bold">0</span>
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: ПЛАН НА ТИЖДЕНЬ -->
+    <main id="view-plan" class="space-y-5">
+
+      <!-- Картка загального прогресу -->
+      <section class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-end justify-between gap-4 mb-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Прогрес спринту</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">План на тиждень</h2>
+          </div>
+          <div class="text-right">
+            <span id="total-progress-pct" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">0%</span>
+            <p id="total-progress-sub" class="text-xs text-slate-500">4 стовпи балансу</p>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="total-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Контейнер 4 стовпів -->
+      <div id="pillars-container" class="space-y-4"></div>
+
+      <!-- Нижня панель керування даними -->
+      <footer class="bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="exportJSON()"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition cursor-pointer"
+          >
+            ⬇ Експорт JSON
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            ⬆ Імпорт JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <button
+          type="button"
+          onclick="confirmResetWeek()"
+          class="px-3.5 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-xs font-semibold text-rose-600 transition cursor-pointer"
+        >
+          Скинути тиждень
+        </button>
+      </footer>
+    </main>
+
+    <!-- ВКЛАДКА 2: КНИЖКИ -->
+    <section id="view-books" class="hidden space-y-5">
+      <!-- Форма додавання / редагування книги -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="book-form-title" class="text-lg font-bold text-slate-900">Додати книгу</h2>
+          <button
+            type="button"
+            id="book-cancel-edit"
+            onclick="resetBookForm()"
+            class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+          >
+            Скасувати редагування
+          </button>
+        </div>
+
+        <input type="hidden" id="book-edit-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Назва книги *</label>
+            <input
+              type="text"
+              id="book-title-input"
+              placeholder="Наприклад: Атомні звички"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Автор</label>
+            <input
+              type="text"
+              id="book-author-input"
+              placeholder="Джеймс Клір"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Коли почав</label>
+            <input
+              type="date"
+              id="book-start-input"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Коли завершив</label>
+            <input
+              type="date"
+              id="book-end-input"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Нотатка про книгу (головні думки, висновки)</label>
+          <textarea
+            id="book-note-input"
+            rows="3"
+            placeholder="Запиши ключові ідеї або враження..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button
+            type="button"
+            onclick="saveBook()"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm cursor-pointer"
+          >
+            Зберегти книгу
+          </button>
+        </div>
+      </div>
+
+      <!-- Список книг -->
+      <div id="books-list-container" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- Модальне підтвердження скидання -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Скинути прогрес тижня?</h3>
+      <p class="text-sm text-slate-500 leading-relaxed">
+        Усі щоденні чек-іни, уроки математики та відмітки дзвінків обнуляться. Список книжок залишиться збереженим.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+        >
+          Скасувати
+        </button>
+        <button
+          type="button"
+          onclick="executeResetWeek()"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer"
+        >
+          Так, скинути
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Сповіщення Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg"></div>
+
+  <!-- ЛОГІКА ЗАСТОСУНКУ -->
+  <script>
+    const STORAGE_KEY = 'weekly_balance_tracker_v3';
+    const DAYS = [
+      { key: 'tue', label: 'Вт', date: '01.12' },
+      { key: 'wed', label: 'Ср', date: '02.12' },
+      { key: 'thu', label: 'Чт', date: '03.12' },
+      { key: 'fri', label: 'Пт', date: '04.12' }
+    ];
+
+    function getDefaultState() {
+      return {
+        activeTab: 'plan',
+        sobriety: { tue: false, wed: false, thu: false, fri: false },
+        gratitude: { tue: false, wed: false, thu: false, fri: false },
+        mathDays: { tue: false, wed: false, thu: false, fri: false },
+        mathLessons: 0,
+        calls: [
+          { id: 'babushka_t', name: 'Бабуся Т', target: 3, done: 0 },
+          { id: 'babushka_tanya', name: 'Бабуся Таня', target: 1, done: 0 },
+          { id: 'babushka_l', name: 'Бабуся Л', target: 1, done: 0 },
+          { id: 'vlad', name: 'Влад', target: 1, done: 0 },
+          { id: 'mama', name: 'Мама', target: 1, done: 0 },
+          { id: 'tato', name: 'Тато', target: 1, done: 0 },
+          { id: 'yura', name: 'Юра', target: 1, done: 0 }
+        ],
+        books: []
+      };
+    }
+
+    function mergeWithDefaults(raw) {
+      const def = getDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+      return {
+        activeTab: raw.activeTab === 'books' ? 'books' : 'plan',
+        sobriety: { ...def.sobriety, ...(raw.sobriety || {}) },
+        gratitude: { ...def.gratitude, ...(raw.gratitude || {}) },
+        mathDays: { ...def.mathDays, ...(raw.mathDays || {}) },
+        mathLessons: Math.max(0, Number(raw.mathLessons) || 0),
+        calls: Array.isArray(raw.calls) && raw.calls.length
+          ? raw.calls.map(c => ({
+              id: String(c.id || Math.random()),
+              name: String(c.name || ''),
+              target: Math.max(1, Number(c.target) || 1),
+              done: Math.min(Math.max(1, Number(c.target) || 1), Math.max(0, Number(c.done) || 0))
+            }))
+          : def.calls,
+        books: Array.isArray(raw.books) ? raw.books : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? mergeWithDefaults(JSON.parse(saved)) : getDefaultState();
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error(e);
+      }
+      if (typeof window.syncStateToCloud === 'function') {
+        window.syncStateToCloud(state);
+      }
+    }
+
+    window.applyRemoteState = function (remoteData) {
+      const currentTab = state.activeTab;
+      state = mergeWithDefaults(remoteData);
+      state.activeTab = currentTab;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      render();
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const planView = document.getElementById('view-plan');
+      const booksView = document.getElementById('view-books');
+      const btnPlan = document.getElementById('tab-btn-plan');
+      const btnBooks = document.getElementById('tab-btn-books');
+
+      if (tab === 'books') {
+        planView.classList.add('hidden');
+        booksView.classList.remove('hidden');
+        btnBooks.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition bg-white text-slate-900 shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer';
+        btnPlan.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        booksView.classList.add('hidden');
+        planView.classList.remove('hidden');
+        btnPlan.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnBooks.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-2 cursor-pointer';
+      }
+      saveState();
+    }
+
+    function toggleDayCheck(category, dayKey) {
+      if (!state[category]) return;
+      state[category][dayKey] = !state[category][dayKey];
+      saveState();
+      renderPlan();
+    }
+
+    function changeMathLessons(delta) {
+      state.mathLessons = Math.max(0, state.mathLessons + delta);
+      saveState();
+      renderPlan();
+    }
+
+    function toggleCallStep(callId, stepIndex) {
+      const item = state.calls.find(c => c.id === callId);
+      if (!item) return;
+      if (item.done === stepIndex + 1) {
+        item.done = stepIndex;
+      } else {
+        item.done = stepIndex + 1;
+      }
+      saveState();
+      renderPlan();
+    }
+
+    function calculateProgress() {
+      const sobDone = DAYS.filter(d => state.sobriety[d.key]).length;
+      const sobPct = sobDone / DAYS.length;
+
+      const gratDone = DAYS.filter(d => state.gratitude[d.key]).length;
+      const gratPct = gratDone / DAYS.length;
+
+      const mathDaysDone = DAYS.filter(d => state.mathDays[d.key]).length;
+      const mathDaysRatio = mathDaysDone / DAYS.length;
+      const mathLessonsRatio = Math.min(1, state.mathLessons / 10);
+      const mathPct = (mathDaysRatio + mathLessonsRatio) / 2;
+
+      const totalCallsTarget = state.calls.reduce((s, c) => s + c.target, 0);
+      const totalCallsDone = state.calls.reduce((s, c) => s + c.done, 0);
+      const callsPct = totalCallsTarget > 0 ? totalCallsDone / totalCallsTarget : 0;
+
+      const overall = Math.round(((sobPct + gratPct + mathPct + callsPct) / 4) * 100);
+      return {
+        overall,
+        sobDone,
+        gratDone,
+        mathDaysDone,
+        totalCallsDone,
+        totalCallsTarget
+      };
+    }
+
+    function renderDayButtons(category, activeColorClass) {
+      return `
+        <div class="grid grid-cols-4 gap-2 mt-3">
+          ${DAYS.map(d => {
+            const checked = !!state[category][d.key];
+            return `
+              <button
+                type="button"
+                onclick="toggleDayCheck('${category}', '${d.key}')"
+                class="py-2.5 px-2 rounded-2xl border text-center transition cursor-pointer ${
+                  checked
+                    ? activeColorClass + ' font-bold shadow-xs'
+                    : 'bg-slate-50/80 border-slate-200/80 text-slate-600 hover:bg-slate-100'
+                }"
+              >
+                <div class="text-xs font-bold">${d.label}</div>
+                <div class="text-[11px] opacity-80 mt-0.5">${d.date}</div>
+                <div class="mt-1 text-xs">${checked ? '✓' : '○'}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPlan() {
+      const stats = calculateProgress();
+      const pctEl = document.getElementById('total-progress-pct');
+      const barEl = document.getElementById('total-progress-bar');
+      if (pctEl) pctEl.textContent = `${stats.overall}%`;
+      if (barEl) barEl.style.width = `${stats.overall}%`;
+
+      const container = document.getElementById('pillars-container');
+      if (!container) return;
+
+      container.innerHTML = `
+        <!-- 1. Фізичний: Тверезість -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-lg">🌿</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Фізичний стовп</span>
+                <h3 class="text-base font-bold text-slate-900">1. Тверезість</h3>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
+              ${stats.sobDone} / ${DAYS.length} дн.
+            </span>
+          </div>
+          ${renderDayButtons('sobriety', 'bg-emerald-600 border-emerald-600 text-white')}
+        </section>
+
+        <!-- 2. Емоційний: Щоденник вдячності -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-lg">💛</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Емоційний стовп</span>
+                <h3 class="text-base font-bold text-slate-900">2. Щоденник вдячності</h3>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
+              ${stats.gratDone} / ${DAYS.length} дн.
+            </span>
+          </div>
+          ${renderDayButtons('gratitude', 'bg-amber-500 border-amber-500 text-white')}
+        </section>
+
+        <!-- 3. Ментальний: Математика 10+ уроків -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-lg">🧠</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Ментальний стовп</span>
+                <h3 class="text-base font-bold text-slate-900">3. Математика (10+ уроків)</h3>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${state.mathLessons >= 10 ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700'}">
+              ${state.mathLessons} / 10+ ур.
+            </span>
+          </div>
+          ${renderDayButtons('mathDays', 'bg-indigo-600 border-indigo-600 text-white')}
+
+          <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-600">Пройдено уроків за спринт:</span>
+            <div class="inline-flex items-center gap-2">
+              <button
+                type="button"
+                onclick="changeMathLessons(-1)"
+                class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer"
+              >−</button>
+              <span class="min-w-[3rem] text-center text-sm font-extrabold text-slate-900">${state.mathLessons}</span>
+              <button
+                type="button"
+                onclick="changeMathLessons(1)"
+                class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer"
+              >+</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Соціальний: Проведення дзвінків -->
+        <section class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-lg">📞</span>
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600">Соціальний стовп</span>
+                <h3 class="text-base font-bold text-slate-900">4. Проведення дзвінків</h3>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700">
+              ${stats.totalCallsDone} / ${stats.totalCallsTarget} дзв.
+            </span>
+          </div>
+
+          <div class="divide-y divide-slate-100">
+            ${state.calls.map(c => {
+              const isComplete = c.done >= c.target;
+              let buttonsHtml = '';
+              for (let i = 0; i < c.target; i++) {
+                const active = i < c.done;
+                buttonsHtml += `
+                  <button
+                    type="button"
+                    onclick="toggleCallStep('${c.id}', ${i})"
+                    title="Відмітити дзвінок ${i + 1}"
+                    class="w-9 h-9 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                      active
+                        ? 'bg-sky-600 border-sky-600 text-white shadow-xs'
+                        : 'bg-slate-50 border-slate-200 text-slate-400 hover:border-sky-300 hover:text-sky-600'
+                    }"
+                  >
+                    ${active ? '✓' : i + 1}
+                  </button>
+                `;
+              }
+              return `
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-semibold ${isComplete ? 'text-slate-400 line-through' : 'text-slate-800'}">
+                      ${escapeHtml(c.name)}
+                    </div>
+                    <div class="text-[11px] text-slate-400">
+                      ${c.target > 1 ? `Ціль: ${c.target} дзвінки (${c.done}/${c.target})` : (isComplete ? 'Виконано' : '1 дзвінок')}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${buttonsHtml}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function saveBook() {
+      const titleEl = document.getElementById('book-title-input');
+      const authorEl = document.getElementById('book-author-input');
+      const startEl = document.getElementById('book-start-input');
+      const endEl = document.getElementById('book-end-input');
+      const noteEl = document.getElementById('book-note-input');
+      const editIdEl = document.getElementById('book-edit-id');
+
+      const title = titleEl.value.trim();
+      if (!title) {
+        showToast('Вкажи назву книги');
+        titleEl.focus();
+        return;
+      }
+
+      const bookPayload = {
+        id: editIdEl.value || 'book_' + Date.now(),
+        title,
+        author: authorEl.value.trim(),
+        startDate: startEl.value,
+        endDate: endEl.value,
+        note: noteEl.value.trim()
+      };
+
+      const existingIdx = state.books.findIndex(b => b.id === bookPayload.id);
+      if (existingIdx >= 0) {
+        state.books[existingIdx] = bookPayload;
+        showToast('Книгу оновлено');
+      } else {
+        state.books.unshift(bookPayload);
+        showToast('Книгу додано');
+      }
+
+      resetBookForm();
+      saveState();
+      renderBooks();
+    }
+
+    function editBook(id) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('book-edit-id').value = b.id;
+      document.getElementById('book-title-input').value = b.title || '';
+      document.getElementById('book-author-input').value = b.author || '';
+      document.getElementById('book-start-input').value = b.startDate || '';
+      document.getElementById('book-end-input').value = b.endDate || '';
+      document.getElementById('book-note-input').value = b.note || '';
+      document.getElementById('book-form-title').textContent = 'Редагувати книгу';
+      document.getElementById('book-cancel-edit').classList.remove('hidden');
+      document.getElementById('book-title-input').focus();
+    }
+
+    function resetBookForm() {
+      document.getElementById('book-edit-id').value = '';
+      document.getElementById('book-title-input').value = '';
+      document.getElementById('book-author-input').value = '';
+      document.getElementById('book-start-input').value = '';
+      document.getElementById('book-end-input').value = '';
+      document.getElementById('book-note-input').value = '';
+      document.getElementById('book-form-title').textContent = 'Додати книгу';
+      document.getElementById('book-cancel-edit').classList.add('hidden');
+    }
+
+    function markBookFinishedToday(id) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (!b.startDate) b.startDate = today;
+      b.endDate = today;
+      saveState();
+      renderBooks();
+      showToast('Книгу відмічено як прочитану');
+    }
+
+    function deleteBook(id) {
+      state.books = state.books.filter(b => b.id !== id);
+      saveState();
+      renderBooks();
+      showToast('Книгу видалено');
+    }
+
+    function renderBooks() {
+      const badgeEl = document.getElementById('books-count-badge');
+      if (badgeEl) badgeEl.textContent = String(state.books.length);
+
+      const listEl = document.getElementById('books-list-container');
+      if (!listEl) return;
+
+      if (!state.books.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200/80 p-8 text-center">
+            <div class="text-2xl mb-2">📚</div>
+            <p class="text-sm font-semibold text-slate-700">Список книжок поки порожній</p>
+            <p class="text-xs text-slate-400 mt-1">Додай першу книгу вище, щоб фіксувати дати читання та головні ідеї.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.books.map(b => {
+        const isFinished = Boolean(b.endDate && b.endDate.trim() !== '');
+        return `
+          <article class="bg-white rounded-3xl border ${isFinished ? 'border-emerald-200/90' : 'border-slate-200/80'} p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-base font-bold text-slate-900">${escapeHtml(b.title)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                    isFinished ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                  }">
+                    ${isFinished ? '✓ Прочитано' : 'У процесі'}
+                  </span>
+                </div>
+                ${b.author ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(b.author)}</p>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                ${!isFinished ? `
+                  <button
+                    type="button"
+                    onclick="markBookFinishedToday('${b.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer"
+                  >
+                    ✓ Завершив
+                  </button>
+                ` : ''}
+                <button
+                  type="button"
+                  onclick="editBook('${b.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+                >
+                  Змінити
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteBook('${b.id}')"
+                  class="px-2.5 py-1.5 rounded-xl hover:bg-rose-50 text-rose-500 text-xs font-semibold cursor-pointer"
+                  title="Видалити"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-4 text-xs text-slate-500">
+              <span>Почав: <strong class="text-slate-700">${b.startDate || '—'}</strong></span>
+              <span>Завершив: <strong class="text-slate-700">${b.endDate || '—'}</strong></span>
+            </div>
+
+            ${b.note ? `
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+                ${escapeHtml(b.note)}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `weekly-balance-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Файл бекапу завантажено');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = mergeWithDefaults(parsed);
+          saveState();
+          render();
+          showToast('Дані успішно імпортовано');
+        } catch (err) {
+          showToast('Некоректний JSON-файл');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetWeek() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function executeResetWeek() {
+      const preservedBooks = state.books;
+      const currentTab = state.activeTab;
+      state = getDefaultState();
+      state.books = preservedBooks;
+      state.activeTab = currentTab;
+      closeConfirmModal();
+      saveState();
+      render();
+      showToast('Прогрес тижня скинуто');
+    }
+
+    function render() {
+      renderPlan();
+      renderBooks();
+      const planView = document.getElementById('view-plan');
+      const booksView = document.getElementById('view-books');
+      const btnPlan = document.getElementById('tab-btn-plan');
+      const btnBooks = document.getElementById('tab-btn-books');
+      if (state.activeTab === 'books') {
+        planView.classList.add('hidden');
+        booksView.classList.remove('hidden');
+        btnBooks.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition bg-white text-slate-900 shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer';
+        btnPlan.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        booksView.classList.add('hidden');
+        planView.classList.remove('hidden');
+        btnPlan.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition bg-white text-slate-900 shadow-sm cursor-pointer';
+        btnBooks.className = 'py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900 inline-flex items-center justify-center gap-2 cursor-pointer';
+      }
+    }
+
+    render();
+  </script>
+
+  <!-- АВТОРИЗАЦІЯ GOOGLE ТА СИНХРОНІЗАЦІЯ З FIREBASE REALTIME DATABASE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue,
+      off
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const app = initializeApp({
       apiKey: "AIzaSyAZdA8Z-gTyFZw-tUB4UdPTVDWmaUsV7rk",
@@ -387,669 +860,130 @@
       messagingSenderId: "484652251241",
       appId: "1:484652251241:web:69c3be359abb25989a8af8"
     });
+
     const db = getDatabase(app);
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
-    const entriesRef = ref(db, "entries");
-    const booksRef = ref(db, "books");
+    provider.setCustomParameters({ prompt: 'select_account' });
 
-    const START = "2026-11-21", END = "2027-02-21", KEY = "tracker_private_v2", BOOKS_KEY = "tracker_books_v1", EMAIL_VIS_KEY = "tracker_show_email";
-    const defaultBooks = () => Array.from({ length: 6 }, () => ({ title: "", startDate: "", endDate: "" }));
-    let entries = {}, books = defaultBooks(), currentUser = null, draftMeals = [], dbSubscribed = false;
-    let showEmail = localStorage.getItem(EMAIL_VIS_KEY) === "true";
+    const weeklyDataRef = ref(db, "weeklyBalanceV3");
 
-    const dIn = document.getElementById("dIn"), dayName = document.getElementById("dayName"), heroDateTitle = document.getElementById("heroDateTitle");
-    const info = document.getElementById("info"), dot = document.getElementById("dot"), st = document.getElementById("st");
-    const lockCard = document.getElementById("lockCard"), appWorkspace = document.getElementById("appWorkspace");
-    const loginBtn = document.getElementById("loginBtn"), logoutBtn = document.getElementById("logoutBtn");
-    const authGroup = document.getElementById("authGroup"), toggleEmailBtn = document.getElementById("toggleEmailBtn");
-    const manifestoToggle = document.getElementById("manifestoToggle"), authErrorMsg = document.getElementById("authErrorMsg");
-    const activeControls = document.getElementById("activeControls"), restMsg = document.getElementById("restMsg");
-    const liveScoreEl = document.getElementById("liveScore"), delBtn = document.getElementById("delBtn"), saveBtn = document.getElementById("saveBtn");
-    const lessonInput = document.getElementById("lessonInput");
+    let currentUser = null;
+    let dbSubscribed = false;
+    let isApplyingRemoteUpdate = false;
 
-    const updateAuthBtnDisplay = () => {
-      if (!currentUser) return;
-      logoutBtn.textContent = showEmail ? `Вийти (${currentUser.email})` : "Вийти";
-      toggleEmailBtn.textContent = showEmail ? "🙈" : "👁️";
-      toggleEmailBtn.title = showEmail ? "Приховати пошту" : "Показати пошту";
-    };
-
-    toggleEmailBtn.onclick = () => {
-      showEmail = !showEmail;
-      localStorage.setItem(EMAIL_VIS_KEY, String(showEmail));
-      updateAuthBtnDisplay();
-    };
-
-    const chkFood = document.getElementById("chkFood"), chkNoFastfood = document.getElementById("chkNoFastfood");
-    const chkSober = document.getElementById("chkSober"), chkMove = document.getElementById("chkMove"), chkSleep = document.getElementById("chkSleep");
-    const chkRead = document.getElementById("chkRead"), chkWorkout = document.getElementById("chkWorkout"), chkDuo = document.getElementById("chkDuo");
-
-    const manifestoCard = document.getElementById("manifestoCard");
-    manifestoToggle.onclick = () => manifestoCard.classList.toggle("hidden");
-    document.getElementById("manifestoClose").onclick = () => manifestoCard.classList.add("hidden");
-
-    const DAYS_UA = ["Неділя", "Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота"];
-    const MONTHS_UA = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
-    const isSaturday = iso => new Date(iso + "T00:00:00").getDay() === 6;
-
-    const formatHeroDate = iso => {
-      const d = new Date(iso + "T00:00:00");
-      return `${d.getDate()} ${MONTHS_UA[d.getMonth()]} ${d.getFullYear()}`;
-    };
-
-    const DATES = [];
-    for (let c = new Date(START + "T00:00:00"), e = new Date(END + "T00:00:00"); c <= e; c.setDate(c.getDate() + 1)) {
-      DATES.push(`${c.getFullYear()}-${String(c.getMonth()+1).padStart(2,"0")}-${String(c.getDate()).padStart(2,"0")}`);
+    function setAccessGranted(isGranted) {
+      const gate = document.getElementById('auth-gate');
+      const appEl = document.getElementById('protected-app');
+      if (isGranted) {
+        if (gate) gate.classList.add('hidden');
+        if (appEl) appEl.classList.remove('hidden');
+      } else {
+        if (appEl) appEl.classList.add('hidden');
+        if (gate) gate.classList.remove('hidden');
+      }
     }
-    const ACTIVE_DATES = DATES.filter(d => !isSaturday(d));
-    const TOTAL_ACTIVE = ACTIVE_DATES.length;
 
-    const fmt = iso => `${iso.slice(8,10)}.${iso.slice(5,7)}`;
-    const toIso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-
-    const todayOrNextActive = () => {
-      const iso = toIso(new Date());
-      if (iso < START) return START;
-      if (iso > END) return END;
-      return iso;
-    };
-
-    const shiftDate = delta => {
-      const idx = DATES.indexOf(dIn.value);
-      if (idx === -1) return;
-      const nextIdx = idx + delta;
-      if (nextIdx >= 0 && nextIdx < DATES.length) loadDate(DATES[nextIdx]);
-    };
-
-    document.getElementById("prevDayBtn").onclick = () => shiftDate(-1);
-    document.getElementById("nextDayBtn").onclick = () => shiftDate(1);
-    document.getElementById("todayBtn").onclick = () => loadDate(todayOrNextActive());
-
-    const completedBooksCount = () => books.filter(b => b && b.endDate && b.endDate.trim() !== "").length;
-    const isPactUnlocked = () => completedBooksCount() >= 6;
-
-    const renderBooks = () => {
-      const doneCnt = completedBooksCount();
-      const unlocked = doneCnt >= 6;
-      const badge = document.getElementById("pactBadge");
-      const bar = document.getElementById("booksBar");
-
-      bar.style.width = Math.min(100, Math.round((doneCnt / 6) * 100)) + "%";
-      bar.style.background = unlocked ? "var(--green)" : "var(--gold)";
-
-      if (unlocked) {
-        badge.textContent = "🔓 Виконано: 6 / 6 · Заборону знято!";
-        badge.className = "pact-status unlocked";
-      } else {
-        badge.textContent = `🔒 Прочитано: ${doneCnt} / 6`;
-        badge.className = "pact-status locked";
+    function updateAuthUI(user, statusText) {
+      const nameEl = document.getElementById('auth-user-name');
+      const statusEl = document.getElementById('auth-sync-status');
+      if (user) {
+        if (nameEl) nameEl.textContent = user.displayName || user.email || 'Акаунт Google підключено';
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>${statusText || 'Синхронізовано з Firebase Realtime DB'}</span>`;
+        }
       }
+    }
 
-      const grid = document.getElementById("booksGrid");
-      grid.innerHTML = books.map((b, i) => {
-        const isDone = !!(b.endDate && b.endDate.trim() !== "");
-        return `
-          <div class="book-item ${isDone ? "done" : ""}">
-            <div class="book-top">
-              <span class="book-num">#${i + 1}</span>
-              <input type="text" class="book-title-in" data-idx="${i}" placeholder="Назва книги ${i + 1}..." value="${(b.title || "").replace(/"/g, "&quot;")}" maxlength="80" />
-            </div>
-            <div class="book-dates">
-              <div class="book-date-grp">
-                <span>Старт:</span>
-                <input type="date" class="book-date-in" data-type="start" data-idx="${i}" value="${b.startDate || ""}" />
-                ${!b.startDate ? `<button type="button" class="mini-btn" data-act="startNow" data-idx="${i}">Сьогодні</button>` : ""}
-              </div>
-              <div class="book-date-grp">
-                <span>Фініш:</span>
-                <input type="date" class="book-date-in" data-type="end" data-idx="${i}" value="${b.endDate || ""}" />
-                ${!b.endDate ? `<button type="button" class="mini-btn" data-act="endNow" data-idx="${i}">✓ Готово</button>` : ""}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      grid.querySelectorAll(".book-title-in").forEach(inp => {
-        inp.onchange = () => {
-          books[Number(inp.dataset.idx)].title = inp.value.trim();
-          persistBooks();
-        };
-      });
-
-      grid.querySelectorAll(".book-date-in").forEach(inp => {
-        inp.onchange = () => {
-          const idx = Number(inp.dataset.idx);
-          if (inp.dataset.type === "start") books[idx].startDate = inp.value;
-          else books[idx].endDate = inp.value;
-          persistBooks();
-        };
-      });
-
-      grid.querySelectorAll(".mini-btn").forEach(btn => {
-        btn.onclick = () => {
-          const idx = Number(btn.dataset.idx);
-          const today = toIso(new Date());
-          if (btn.dataset.act === "startNow") books[idx].startDate = today;
-          if (btn.dataset.act === "endNow") {
-            if (!books[idx].startDate) books[idx].startDate = today;
-            books[idx].endDate = today;
-          }
-          persistBooks();
-        };
-      });
-
-      updateFastfoodUI();
-    };
-
-    const updateFastfoodUI = () => {
-      const doneCnt = completedBooksCount();
-      const unlocked = doneCnt >= 6;
-      const box = document.getElementById("fastfoodBox");
-      const lbl = document.getElementById("fastfoodLabel");
-
-      if (unlocked) {
-        lbl.textContent = "Угоду виконано (6/6 книг прочитано — фастфуд дозволено)";
-        box.className = "chk-item unlocked";
-      } else {
-        lbl.textContent = `Без фастфуду (угода: ${doneCnt}/6 книг)`;
-        box.className = chkNoFastfood.checked ? "chk-item" : "chk-item auto-fail";
-      }
-    };
-
-    const persistBooks = async () => {
-      if (!currentUser) return;
+    window.syncStateToCloud = async function (latestState) {
+      if (!currentUser || isApplyingRemoteUpdate) return;
       try {
-        await set(booksRef, books);
-        localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
-        renderBooks();
-        renderNutritionAndScore();
-      } catch (e) {
-        alert("Помилка збереження книг. Перевірте права в Firebase Rules.");
+        updateAuthUI(currentUser, 'Збереження у хмару...');
+        await set(weeklyDataRef, {
+          ...latestState,
+          updatedAt: Date.now()
+        });
+        updateAuthUI(currentUser, 'Синхронізовано з базою даних');
+      } catch (err) {
+        console.error(err);
+        updateAuthUI(currentUser, 'Помилка збереження (перевір права доступу)');
+        if (typeof showToast === 'function') showToast('Помилка збереження в Firebase');
       }
     };
 
-    const calcTotalKcal = meals => (meals || []).reduce((sum, m) => sum + Number(m.kcal || 0), 0);
-
-    const isItemInaraMax = item => {
-      if (!item || Number(item.score) !== 1 || !item.habits) return false;
-      const h = item.habits;
-      const fastfoodOk = isPactUnlocked() ? true : (h.noFastfood !== false);
-      return !!(fastfoodOk && h.sober && h.move && h.sleep && h.read && h.workout && h.duo && calcTotalKcal(item.meals) <= 2400);
-    };
-
-    const computeInaraStreaks = () => {
-      let maxStreak = 0, running = 0, lastFilledIndex = -1;
-      ACTIVE_DATES.forEach((iso, idx) => {
-        const item = entries[iso];
-        if (item !== undefined) lastFilledIndex = idx;
-        if (isItemInaraMax(item)) {
-          running++;
-          if (running > maxStreak) maxStreak = running;
-        } else if (item !== undefined) {
-          running = 0;
-        }
-      });
-      let currentStreak = 0;
-      for (let i = lastFilledIndex; i >= 0; i--) {
-        if (isItemInaraMax(entries[ACTIVE_DATES[i]])) currentStreak++;
-        else break;
-      }
-      return { currentStreak, maxStreak };
-    };
-
-    const computeDayState = () => {
-      const kcal = calcTotalKcal(draftMeals);
-      const foodOk = kcal <= 2400;
-      const fastfoodOk = isPactUnlocked() ? true : chkNoFastfood.checked;
-      const baseOk = foodOk && fastfoodOk && chkSober.checked && chkMove.checked && chkSleep.checked;
-      const bonusCount = (chkRead.checked ? 1 : 0) + (chkWorkout.checked ? 1 : 0) + (chkDuo.checked ? 1 : 0);
-      if (!baseOk) return { score: -1, isMax: false };
-      if (bonusCount === 0) return { score: 0, isMax: false };
-      return { score: 1, isMax: bonusCount === 3 };
-    };
-
-    const renderNutritionAndScore = () => {
-      updateFastfoodUI();
-      const kcal = calcTotalKcal(draftMeals);
-      const foodOk = kcal <= 2400;
-      document.getElementById("kcalTotal").textContent = kcal;
-      const leftEl = document.getElementById("kcalLeft");
-      const bar = document.getElementById("kcalBar");
-      const foodBox = document.getElementById("foodAutoBox");
-      const foodText = document.getElementById("foodStatusText");
-
-      bar.style.width = Math.min(100, Math.round((kcal / 2400) * 100)) + "%";
-      bar.classList.toggle("over", !foodOk);
-
-      if (foodOk) {
-        leftEl.textContent = `залишилось ${2400 - kcal}`;
-        leftEl.style.color = "var(--green)";
-        foodText.textContent = "Умову виконано ✓";
-        foodText.style.color = "var(--green)";
-        foodBox.className = "chk-item auto-ok";
-      } else {
-        leftEl.textContent = `перевищено на ${kcal - 2400}`;
-        leftEl.style.color = "var(--red)";
-        foodText.textContent = "Ліміт перевищено ✕";
-        foodText.style.color = "var(--red)";
-        foodBox.className = "chk-item auto-fail";
-      }
-      chkFood.checked = foodOk;
-
-      const list = document.getElementById("mealList");
-      list.innerHTML = draftMeals.map((m, idx) => `
-        <li class="meal-row">
-          <span>${m.name || "Прийом їжі"}</span>
-          <span><b>${m.kcal} ккал</b> <button type="button" class="meal-rm" data-idx="${idx}" title="Видалити">×</button></span>
-        </li>
-      `).join("");
-
-      list.querySelectorAll(".meal-rm").forEach(btn => {
-        btn.onclick = () => {
-          draftMeals.splice(Number(btn.dataset.idx), 1);
-          renderNutritionAndScore();
-          persistCurrentDay();
-        };
-      });
-
-      if (isSaturday(dIn.value)) return;
-
-      const { score, isMax } = computeDayState();
-      if (isMax) {
-        liveScoreEl.textContent = "Оцінка: +1 🔥 Inara Max";
-        liveScoreEl.className = "score-pill inara";
-      } else {
-        liveScoreEl.textContent = `Оцінка дня: ${score > 0 ? "+1" : score}`;
-        liveScoreEl.className = "score-pill " + (score === 1 ? "p1" : score === 0 ? "p0" : "m1");
-      }
-    };
-
-    const persistCurrentDay = async () => {
-      if (!currentUser) return;
-      const iso = dIn.value;
-      if (!iso || iso < START || iso > END || isSaturday(iso)) return;
-      const { score, isMax } = computeDayState();
-      const lesson = lessonInput.value.trim();
-      const payload = {
-        score,
-        isMax,
-        lesson,
-        meals: draftMeals,
-        habits: {
-          noFastfood: chkNoFastfood.checked,
-          sober: chkSober.checked,
-          move: chkMove.checked,
-          sleep: chkSleep.checked,
-          read: chkRead.checked,
-          workout: chkWorkout.checked,
-          duo: chkDuo.checked
-        },
-        updatedAt: Date.now()
-      };
-      try {
-        await set(ref(db, `entries/${iso}`), payload);
-        entries[iso] = payload;
-        localStorage.setItem(KEY, JSON.stringify(entries));
-        stats();
-        draw();
-        updateWeeklyAndAnalytics(iso);
-        delBtn.classList.remove("hidden");
-        const ffWarn = (!isPactUnlocked() && !chkNoFastfood.checked) ? " · ⚠️ порушено угоду без фастфуду" : "";
-        info.innerHTML = `<strong>${fmt(iso)}:</strong> збережено (${score > 0 ? "+1" : score}${isMax ? " 🔥 Inara Max" : ""}, ${calcTotalKcal(draftMeals)} ккал${ffWarn})${lesson ? ` — «${lesson}»` : ""}.`;
-      } catch (e) {
-        alert("Помилка збереження. Перевірте права доступу в Firebase.");
-      }
-    };
-
-    const loadDate = iso => {
-      dIn.value = iso;
-      const dObj = new Date(iso + "T00:00:00");
-      const sat = isSaturday(iso);
-      heroDateTitle.textContent = formatHeroDate(iso);
-      dayName.textContent = DAYS_UA[dObj.getDay()];
-      dayName.className = sat ? "hero-weekday sat" : "hero-weekday";
-      updateWeeklyAndAnalytics(iso);
-
-      if (sat) {
-        activeControls.classList.add("hidden");
-        restMsg.classList.remove("hidden");
-        liveScoreEl.textContent = "Вихідний";
-        liveScoreEl.className = "score-pill";
-        info.innerHTML = `<strong>${fmt(iso)} (Сб):</strong> вихідний день. Повний відпочинок без оцінок.`;
-        draw();
-        return;
-      }
-
-      activeControls.classList.remove("hidden");
-      restMsg.classList.add("hidden");
-
-      const item = entries[iso];
-      if (item) {
-        draftMeals = Array.isArray(item.meals) ? JSON.parse(JSON.stringify(item.meals)) : [];
-        const h = item.habits || {};
-        chkNoFastfood.checked = h.noFastfood !== false;
-        chkSober.checked = !!h.sober;
-        chkMove.checked = !!h.move;
-        chkSleep.checked = !!h.sleep;
-        chkRead.checked = !!h.read;
-        chkWorkout.checked = !!h.workout;
-        chkDuo.checked = !!h.duo;
-        lessonInput.value = item.lesson || "";
-        delBtn.classList.remove("hidden");
-        const maxTag = isItemInaraMax(item) ? " 🔥 Inara Max" : "";
-        const ffWarn = (h.noFastfood === false && !isPactUnlocked()) ? " · ⚠️ порушено угоду без фастфуду" : "";
-        info.innerHTML = `<strong>${fmt(iso)}:</strong> оцінка ${item.score > 0 ? "+" + item.score : item.score}${maxTag} · ${calcTotalKcal(draftMeals)} ккал${ffWarn}${item.lesson ? ` — «${item.lesson}»` : ""}.`;
-      } else {
-        draftMeals = [];
-        chkNoFastfood.checked = true;
-        chkSober.checked = false;
-        chkMove.checked = false;
-        chkSleep.checked = false;
-        chkRead.checked = false;
-        chkWorkout.checked = false;
-        chkDuo.checked = false;
-        lessonInput.value = "";
-        delBtn.classList.add("hidden");
-        info.innerHTML = `<strong>${fmt(iso)}:</strong> запис ще не заповнено.`;
-      }
-      renderNutritionAndScore();
-      draw();
-    };
-
-    let lastWeekReportText = "";
-    const updateWeeklyAndAnalytics = focusIso => {
-      const d = new Date(focusIso + "T00:00:00");
-      const day = d.getDay();
-      const sun = new Date(d);
-      if (day === 6) sun.setDate(d.getDate() - 6);
-      else sun.setDate(d.getDate() - day);
-
-      const weekDays = [];
-      for (let i = 0; i < 6; i++) {
-        const cur = new Date(sun);
-        cur.setDate(sun.getDate() + i);
-        const iso = toIso(cur);
-        if (iso >= START && iso <= END && !isSaturday(iso)) weekDays.push(iso);
-      }
-
-      const startLbl = weekDays.length ? fmt(weekDays[0]) : fmt(focusIso);
-      const endLbl = weekDays.length ? fmt(weekDays[weekDays.length - 1]) : fmt(focusIso);
-      document.getElementById("weekRangeLabel").textContent = `${startLbl} — ${endLbl} (${weekDays.length} роб. дн.)`;
-
-      let baseOkDays = 0, plusDays = 0, maxDays = 0, kcalSum = 0, loggedWeekDays = 0;
-      weekDays.forEach(iso => {
-        const it = entries[iso];
-        if (it !== undefined) {
-          loggedWeekDays++;
-          const sc = Number(it.score);
-          if (sc >= 0) baseOkDays++;
-          if (sc === 1) plusDays++;
-          if (isItemInaraMax(it)) maxDays++;
-          kcalSum += calcTotalKcal(it.meals);
-        }
-      });
-
-      const denom = weekDays.length || 6;
-      const pct = Math.round((baseOkDays / denom) * 100);
-      const avgKcal = loggedWeekDays ? Math.round(kcalSum / loggedWeekDays) : 0;
-
-      document.getElementById("wPct").textContent = `${pct}%`;
-      document.getElementById("wBaseCount").textContent = `${baseOkDays} / ${denom}`;
-      document.getElementById("wMaxCount").textContent = maxDays;
-      document.getElementById("wAvgKcal").textContent = avgKcal;
-
-      const { currentStreak, maxStreak } = computeInaraStreaks();
-      const doneBooks = completedBooksCount();
-      lastWeekReportText = `📊 Звіт тижня (${startLbl} — ${endLbl}):\n• Виконання бази: ${baseOkDays}/${denom} (${pct}%)\n• Днів на +1: ${plusDays} (з них 🔥 Inara Max: ${maxDays})\n• Середня калорійність: ${avgKcal} ккал/день\n• Поточний Inara Streak: ${currentStreak} (рекорд: ${maxStreak})\n• Угода «6 книг без фастфуду»: прочитано ${doneBooks}/6`;
-
-      const loggedAll = ACTIVE_DATES.map(iso => entries[iso]).filter(Boolean);
-      const totalLogged = loggedAll.length;
-      document.getElementById("analyticsSub").textContent = totalLogged ? `Заповнено днів: ${totalLogged}` : "З'явиться після першого заповненого дня";
-
-      const metrics = [
-        { label: "Харчування ≤ 2400 ккал", count: loggedAll.filter(x => calcTotalKcal(x.meals) <= 2400).length, color: "var(--green)" },
-        { label: "Без фастфуду (до 6 книг)", count: loggedAll.filter(x => x.habits?.noFastfood !== false).length, color: "var(--green)" },
-        { label: "Повна тверезість", count: loggedAll.filter(x => x.habits?.sober).length, color: "var(--green)" },
-        { label: "Руханка / йога 30 хв", count: loggedAll.filter(x => x.habits?.move).length, color: "var(--green)" },
-        { label: "Сон 7–8 годин", count: loggedAll.filter(x => x.habits?.sleep).length, color: "var(--green)" },
-        { label: "Читання ≥ 30 стор. (бонус)", count: loggedAll.filter(x => x.habits?.read).length, color: "var(--blue)" },
-        { label: "Тренування ≥ 30 хв (бонус)", count: loggedAll.filter(x => x.habits?.workout).length, color: "var(--blue)" },
-        { label: "Duolingo 10+ уроків (бонус)", count: loggedAll.filter(x => x.habits?.duo).length, color: "var(--blue)" }
-      ];
-
-      document.getElementById("habitBars").innerHTML = metrics.map(m => {
-        const p = totalLogged ? Math.round((m.count / totalLogged) * 100) : 0;
-        const barCol = totalLogged && p < 70 && m.color === "var(--green)" ? "var(--red)" : m.color;
-        return `
-          <div class="hb-row">
-            <div class="hb-top"><span>${m.label}</span><b>${p}% (${m.count}/${totalLogged})</b></div>
-            <div class="hb-track"><div class="hb-fill" style="width:${p}%; background:${barCol};"></div></div>
-          </div>
-        `;
-      }).join("");
-    };
-
-    document.getElementById("copyWeekBtn").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(lastWeekReportText);
-        const btn = document.getElementById("copyWeekBtn");
-        btn.textContent = "✓ Скопійовано";
-        setTimeout(() => btn.textContent = "📋 Копіювати звіт", 1800);
-      } catch {
-        alert(lastWeekReportText);
-      }
-    };
-
-    document.getElementById("exportJsonBtn").onclick = () => {
-      if (!currentUser) return;
-      const backupPayload = { entries, books, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `success-tracker-backup-${toIso(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-
-    const stats = () => {
-      let p = 0, z = 0, m = 0, t = 0;
-      ACTIVE_DATES.forEach(d => {
-        if (entries[d] !== undefined) {
-          t++; const s = Number(entries[d].score);
-          if (s === 1) p++; else if (s === 0) z++; else m++;
-        }
-      });
-      const b = p - m, bal = document.getElementById("sBal");
-      bal.textContent = b > 0 ? `+${b}` : b;
-      bal.style.color = b > 0 ? "var(--green)" : b < 0 ? "var(--red)" : "var(--text)";
-      document.getElementById("sDays").textContent = `${t} / ${TOTAL_ACTIVE}`;
-      document.getElementById("sP").textContent = p;
-      document.getElementById("sZ").textContent = z;
-      document.getElementById("sM").textContent = m;
-
-      const { currentStreak, maxStreak } = computeInaraStreaks();
-      document.getElementById("sInaraCur").textContent = currentStreak;
-      document.getElementById("sInaraMax").textContent = maxStreak;
-    };
-
-    const draw = () => {
-      const svg = document.getElementById("chart"), W = 1300, H = 250, pL = 34, pR = 20, pT = 24, pB = 34;
-      const yM = { "1": pT, "0": pT + (H-pT-pB)/2, "-1": H - pB }, step = (W - pL - pR) / (DATES.length - 1);
-      let h = "";
-      ["1", "0", "-1"].forEach(v => {
-        h += `<line x1="${pL}" y1="${yM[v]}" x2="${W-pR}" y2="${yM[v]}" stroke="${v==="0"?"#484f58":"#30363d"}" stroke-width="${v==="0"?1.5:1}" ${v==="0"?"":'stroke-dasharray="4 4"'} />`;
-        h += `<text x="6" y="${yM[v]+4}" fill="#8b949e" font-size="12" font-weight="600">${v==="1"?"+1":v}</text>`;
-      });
-      const pts = [];
-      DATES.forEach((iso, i) => {
-        const x = pL + i * step, act = dIn.value === iso, sat = isSaturday(iso);
-        if (sat) h += `<line x1="${x}" y1="${pT}" x2="${x}" y2="${H-pB}" stroke="#21262d" stroke-width="1" />`;
-        if (i % 7 === 0 || i === DATES.length - 1 || act) {
-          h += `<text x="${x}" y="${H-10}" text-anchor="middle" class="date-lbl ${sat?"sat":""} ${act?"active":""}" data-d="${iso}">${sat ? "Сб " + fmt(iso) : fmt(iso)}</text>`;
-        }
-        if (!sat && entries[iso] !== undefined) {
-          pts.push({
-            iso,
-            x,
-            y: yM[String(entries[iso].score)],
-            s: Number(entries[iso].score),
-            max: isItemInaraMax(entries[iso])
-          });
-        }
-      });
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i+1], col = (a.s===-1||b.s===-1)?"#f85149":(a.s===1||b.s===1)?"#2ea043":"#388bfd";
-        h += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="2.5" stroke-linecap="round" />`;
-      }
-      pts.forEach(p => {
-        const col = p.max ? "#f0883e" : (p.s===1 ? "#2ea043" : p.s===-1 ? "#f85149" : "#388bfd");
-        const r = p.max ? 5.5 : 4.5;
-        h += `<g class="pt" data-d="${p.iso}">
-          ${dIn.value===p.iso ? `<circle cx="${p.x}" cy="${p.y}" r="10" fill="${col}" opacity=".28"/>` : ""}
-          <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${col}" stroke="#0d1117" stroke-width="1.5"/>
-        </g>`;
-      });
-      svg.innerHTML = h;
-      svg.querySelectorAll("[data-d]").forEach(el => el.onclick = () => loadDate(el.dataset.d));
-    };
-
-    document.querySelectorAll(".preset-chip").forEach(chip => {
-      chip.onclick = () => {
-        draftMeals.push({ name: chip.dataset.name, kcal: Number(chip.dataset.kcal) });
-        renderNutritionAndScore();
-        persistCurrentDay();
-      };
-    });
-
-    document.getElementById("addMealBtn").onclick = () => {
-      const kVal = Number(document.getElementById("mealKcal").value);
-      const nVal = document.getElementById("mealName").value.trim();
-      if (isNaN(kVal) || kVal < 0) return;
-      draftMeals.push({ name: nVal || "Прийом їжі", kcal: kVal });
-      document.getElementById("mealName").value = "";
-      document.getElementById("mealKcal").value = "";
-      renderNutritionAndScore();
-      persistCurrentDay();
-    };
-
-    document.getElementById("fastDayBtn").onclick = () => {
-      draftMeals = [{ name: "День на воді (піст)", kcal: 0 }];
-      renderNutritionAndScore();
-      persistCurrentDay();
-    };
-
-    [chkNoFastfood, chkSober, chkMove, chkSleep, chkRead, chkWorkout, chkDuo].forEach(el => {
-      el.onchange = () => {
-        renderNutritionAndScore();
-        persistCurrentDay();
-      };
-    });
-
-    lessonInput.onchange = persistCurrentDay;
-    saveBtn.onclick = persistCurrentDay;
-
-    delBtn.onclick = async () => {
-      if (!currentUser) return;
-      const iso = dIn.value;
-      if (!iso || !entries[iso]) return;
-      try {
-        await remove(ref(db, `entries/${iso}`));
-        delete entries[iso];
-        localStorage.setItem(KEY, JSON.stringify(entries));
-        stats();
-        loadDate(iso);
-      } catch (e) {
-        alert("Немає доступу до видалення.");
-      }
-    };
-
-    const startSync = () => {
+    function startSync(user) {
       if (dbSubscribed) return;
       dbSubscribed = true;
-      dot.className = "dot"; st.textContent = "Завантаження...";
-      onValue(entriesRef, snap => {
-        entries = snap.val() || {};
-        localStorage.setItem(KEY, JSON.stringify(entries));
-        dot.className = "dot online"; st.textContent = "Синхронізовано";
-        authErrorMsg.classList.add("hidden");
-        stats();
-        loadDate(dIn.value || todayOrNextActive());
-      }, () => {
-        dot.className = "dot error"; st.textContent = "Немає доступу";
-        appWorkspace.classList.add("hidden");
-        lockCard.classList.remove("hidden");
-        authErrorMsg.textContent = "Цей Google-акаунт не має прав доступу до бази даних.";
-        authErrorMsg.classList.remove("hidden");
-      });
+      updateAuthUI(user, 'Завантаження даних...');
 
-      onValue(booksRef, snap => {
-        const val = snap.val();
-        if (Array.isArray(val) && val.length === 6) {
-          books = val;
-        } else {
-          books = defaultBooks();
+      onValue(
+        weeklyDataRef,
+        (snap) => {
+          const hintEl = document.getElementById('gate-denied-hint');
+          if (hintEl) hintEl.classList.add('hidden');
+          setAccessGranted(true);
+          const val = snap.val();
+          if (val) {
+            isApplyingRemoteUpdate = true;
+            if (typeof window.applyRemoteState === 'function') {
+              window.applyRemoteState(val);
+            }
+            isApplyingRemoteUpdate = false;
+            updateAuthUI(user, 'Синхронізовано з базою даних');
+          } else if (typeof state !== 'undefined') {
+            window.syncStateToCloud(state);
+          }
+        },
+        (err) => {
+          console.error('Помилка доступу до бази:', err);
+          stopSync();
+          setAccessGranted(false);
+          const hintEl = document.getElementById('gate-denied-hint');
+          if (hintEl) hintEl.classList.remove('hidden');
+          if (typeof showToast === 'function') showToast('Цей Google-акаунт не має прав доступу');
         }
-        localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
-        renderBooks();
-        renderNutritionAndScore();
-      });
-    };
+      );
+    }
 
-    const stopSync = () => {
+    function stopSync() {
       if (dbSubscribed) {
-        off(entriesRef);
-        off(booksRef);
+        off(weeklyDataRef);
         dbSubscribed = false;
       }
-      entries = {};
-      books = defaultBooks();
-      localStorage.removeItem(KEY);
-      localStorage.removeItem(BOOKS_KEY);
-    };
+    }
 
-    loginBtn.onclick = async () => {
-      authErrorMsg.classList.add("hidden");
-      try { await signInWithPopup(auth, provider); } catch (e) {
-        authErrorMsg.textContent = "Помилка входу: " + e.message;
-        authErrorMsg.classList.remove("hidden");
+    window.signInWithGoogle = async function () {
+      try {
+        const hintEl = document.getElementById('gate-denied-hint');
+        if (hintEl) hintEl.classList.add('hidden');
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        if (typeof showToast === 'function') showToast('Не вдалося виконати вхід через Google');
       }
     };
 
-    logoutBtn.onclick = () => {
-      stopSync();
-      signOut(auth);
+    window.signOutGoogle = async function () {
+      try {
+        stopSync();
+        await signOut(auth);
+        setAccessGranted(false);
+        if (typeof showToast === 'function') showToast('Ви вийшли з акаунту');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Помилка під час виходу');
+      }
     };
 
-    onAuthStateChanged(auth, user => {
+    onAuthStateChanged(auth, (user) => {
       currentUser = user;
       if (user) {
-        entries = JSON.parse(localStorage.getItem(KEY) || "{}");
-        const savedBooks = JSON.parse(localStorage.getItem(BOOKS_KEY) || "null");
-        books = Array.isArray(savedBooks) && savedBooks.length === 6 ? savedBooks : defaultBooks();
-        lockCard.classList.add("hidden");
-        appWorkspace.classList.remove("hidden");
-        authGroup.classList.remove("hidden");
-        manifestoToggle.classList.remove("hidden");
-        updateAuthBtnDisplay();
-        renderBooks();
-        stats();
-        loadDate(dIn.value || todayOrNextActive());
-        startSync();
+        updateAuthUI(user);
+        startSync(user);
       } else {
         stopSync();
-        appWorkspace.classList.add("hidden");
-        manifestoCard.classList.add("hidden");
-        manifestoToggle.classList.add("hidden");
-        authGroup.classList.add("hidden");
-        lockCard.classList.remove("hidden");
-        dot.className = "dot"; st.textContent = "Очікування входу";
+        setAccessGranted(false);
       }
     });
-
-    dIn.onchange = () => { if (dIn.value) loadDate(dIn.value); };
   </script>
 </body>
 </html>
